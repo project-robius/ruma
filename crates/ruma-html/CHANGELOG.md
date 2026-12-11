@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 0.10.0
+
+Breaking changes:
+
+- Upgrade ruma-common to 0.21.0.
+
+Bug fixes:
+
+- Allow the `data-mx-emoticon` attribute on `img` elements when sanitizing, as
+  defined in the Matrix specification for image packs.
+
 ## 0.9.0
 
 Breaking changes:

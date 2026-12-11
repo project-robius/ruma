@@ -2,10 +2,20 @@
 
 ## Unreleased
 
+## 0.17.0
+
+Breaking changes:
+
+- Upgrade `ruma-common` and `ruma-events`.
+
+## 0.16.1
+
 Bug fixes:
 
 - The `authentication::get_account_information::v2` endpoint uses the `GET`
   method instead of `POST`, as defined in the specification.
+- Remove the trailing slash from the path of the
+  `association::check_3pid_validity::v2` endpoint, as defined in the specification.
 
 ## 0.16.0
 

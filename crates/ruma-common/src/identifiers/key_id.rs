@@ -209,6 +209,7 @@ impl KeyAlgorithm for OneTimeKeyAlgorithm {}
 ///
 /// This type has no semantic value and no validation is done. It is meant to be able to use the
 /// [`KeyId`] API without validating the key name.
+#[repr(transparent)]
 #[derive(PartialEq, Eq, PartialOrd, Ord, Hash, IdDst)]
 pub struct AnyKeyName(str);
 
@@ -248,7 +249,6 @@ mod tests {
     #[test]
     fn empty_algorithm_fails_to_parse() {
         let error = DeviceKeyId::parse(":MYDEVICE").expect_err("Should fail to parse");
-        // Weirdly, this also reports MissingColon
-        assert_matches!(error, Error::MissingColon);
+        assert_matches!(error, Error::Empty);
     }
 }

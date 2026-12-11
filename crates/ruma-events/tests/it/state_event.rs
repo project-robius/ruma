@@ -36,6 +36,28 @@ fn deserialize_room_name_with_prev_content() {
 }
 
 #[test]
+fn deserialize_room_name_with_replaces_state() {
+    let json = json!({
+        "content": {
+            "name": "Somewhere",
+        },
+        "event_id": "$h29iv0s8:example.com",
+        "origin_server_ts": 1,
+        "room_id": "!roomid:room.com",
+        "sender": "@carl:example.com",
+        "state_key": "",
+        "type": "m.room.name",
+        "unsigned": {
+            "replaces_state": "$replaced:example.com",
+        },
+    });
+
+    assert_let!(Ok(AnyStateEvent::RoomName(StateEvent::Original(ev))) = from_json_value(json));
+    assert_variant_eq!(ev.unsigned.replaces_state, Some("$replaced:example.com"));
+    assert!(!ev.unsigned.is_empty());
+}
+
+#[test]
 fn deserialize_sync_room_name_with_prev_content() {
     let json = json!({
         "content": {
@@ -63,6 +85,28 @@ fn deserialize_sync_room_name_with_prev_content() {
 
     let prev_content = ev.unsigned.prev_content.unwrap();
     assert_eq!(prev_content.name.as_deref(), Some("Here"));
+}
+
+#[test]
+fn deserialize_room_name_with_prev_sender() {
+    let json = json!({
+        "content": {
+            "name": "Somewhere",
+        },
+        "event_id": "$h29iv0s8:example.com",
+        "origin_server_ts": 1,
+        "room_id": "!roomid:room.com",
+        "sender": "@carl:example.com",
+        "state_key": "",
+        "type": "m.room.name",
+        "unsigned": {
+            "prev_sender": "@alice:example.com",
+        },
+    });
+
+    assert_let!(Ok(AnyStateEvent::RoomName(StateEvent::Original(ev))) = from_json_value(json));
+    assert_variant_eq!(ev.unsigned.prev_sender, Some("@alice:example.com"));
+    assert!(!ev.unsigned.is_empty());
 }
 
 #[test]

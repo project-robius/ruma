@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+Improvements:
+
+- `ImageInfo` also reads the unstable `org.matrix.msc4230.is_animated` field when the stable
+  `is_animated` field is missing, since some clients still only send the unstable one.
+
+## 0.36.0
+
 Breaking changes:
 
 - The `DeserializeOwned` bound on the `StaticStateEventContent::Unsigned` associated type is only
@@ -11,15 +18,56 @@ Breaking changes:
 
 Bug fixes:
 
-- The `shared_history` field of `ToDeviceRoomKeyEventContent` is serialized as `shared_history`
-  rather than `m.shared_history`, to match the Matrix spec.
+- `SessionMembershipData` no longer fails to deserialize when `foci_preferred` is missing. Before,
+  such call member events were deserialized as `CallMemberEventContent::Empty`.
 
 Improvements:
 
-- Add unstable support for [MSC4546] (Circles) behind the `unstable-msc4546` feature flag.
-- `ImageInfo` also reads the unstable `org.matrix.msc4230.is_animated` field when the stable
-  `is_animated` field is missing, since some clients still only send the unstable one.
+- Add unstable support for [MSC4532] "Revised Social Presence".
+- Make `livekit_alias` optional on RTC member events.
+- Add the `url` and `server_name` fields from [MSC4195] to `LivekitFocus`. The `livekit_service_url`
+  field (`service_url`) is now optional and deprecated. `LivekitFocus::new()` now only takes the `url`
+  of the LiveKit SFU. Constructing a `LivekitFocus` with the `service_url` of the LiveKit JWT service
+  is still possible with the deprecated `LivekitFocus::with_service_url()`.
+- `Focus::Livekit` now represents the `m.livekit` focus type from [MSC4195], so
+  `Focus::livekit()` now creates an `m.livekit` focus. The `livekit` focus type used by
+  implementations of earlier versions of MSC4195 moved to the deprecated `Focus::LegacyLivekit`
+  variant. Both variants hold a `LivekitFocus`, so the `livekit_service_url` field remains
+  supported independently of the focus type.
+- `Focus` can now hold foci of unknown types. Use its `new()`, `focus_type()` and `data()`
+  methods to construct and access them.
+- `Mentions` ignores invalid user IDs during deserialization. The deserialization error of invalid
+  items is logged at the debug level.
+- Add the `prev_sender` field to `StateUnsigned` and `RoomMemberUnsigned`, due to a clarification
+  in the Matrix spec.
 
+[MSC4532]: https://github.com/matrix-org/matrix-spec-proposals/pull/4532
+[MSC4195]: https://github.com/matrix-org/matrix-spec-proposals/pull/4195
+
+## 0.35.2
+
+Improvements:
+
+- Update ruma-macros and ruma-common to 0.20.2.
+
+## 0.35.1
+
+Bug fixes:
+
+- The `shared_history` field of `ToDeviceRoomKeyEventContent` is serialized as `shared_history`
+  rather than `m.shared_history`, to match the Matrix spec.
+- `StateUnsigned::is_empty()` returns `false` when `replaces_state` is set.
+- `RoomMemberUnsigned::is_empty()` returns `false` when `knock_room_state` is not empty.
+
+Improvements:
+
+- Add `replaces_state` field to `RoomMemberUnsigned`, due to a clarification in the Matrix spec.
+- Add unstable support for [MSC4546] (Circles) behind the `unstable-msc4546` feature flag.
+- The `shared_history` field of `ToDeviceForwardedRoomKeyEventContent` is deprecated, since it is
+  not part of the Matrix spec.
+- Add unstable support for [MSC4560] "Stripped state requests over federation".
+
+[MSC4560]: https://github.com/matrix-org/matrix-spec-proposals/pull/4560
 [MSC4546]: https://github.com/matrix-org/matrix-spec-proposals/pull/4546
 
 ## 0.35.0
